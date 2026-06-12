@@ -2,7 +2,6 @@ import { Context } from "hono";
 import { db } from "../db";
 import { UnsendApiError } from "./api-error";
 import { getTeamAndApiKey } from "../service/api-service";
-import { isSelfHosted } from "~/utils/common";
 import { logger } from "../logger/log";
 
 /**
@@ -18,12 +17,12 @@ export const getTeamFromToken = async (c: Context) => {
     });
   }
 
-  const token = authHeader.split(" ")[1];
+  const [scheme, token, extra] = authHeader.trim().split(/\s+/);
 
-  if (!token) {
+  if (scheme?.toLowerCase() !== "bearer" || !token || extra) {
     throw new UnsendApiError({
       code: "UNAUTHORIZED",
-      message: "No Authorization header provided",
+      message: "Invalid Authorization header",
     });
   }
 

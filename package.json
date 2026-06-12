@@ -40,6 +40,35 @@
     "node": ">=20"
   },
   "dependencies": {
-    "turbo": "^2.5.2"
+    "turbo": "^2.9.18"
+  },
+  "pnpm": {
+    "overrides": {
+      "@trpc/server": "^11.17.0",
+      "brace-expansion": "^2.1.1",
+      "esbuild": "^0.28.1",
+      "fast-uri": "^3.1.2",
+      "flatted": "^3.4.2",
+      "form-data": "^4.0.5",
+      "glob": "^13.0.6",
+      "js-cookie": "^3.0.8",
+      "js-yaml": "^4.1.1",
+      "linkifyjs": "^4.3.3",
+      "lodash": "^4.17.23",
+      "markdown-it": "^14.2.0",
+      "mdast-util-to-hast": "^13.2.1",
+      "minimatch": "^10.2.5",
+      "picomatch": "^4.0.4",
+      "postcss": "^8.5.15",
+      "preact": "^10.29.2",
+      "qs": "^6.15.2",
+      "react-router": "^7.15.0",
+      "rollup": "^4.61.1",
+      "turbo-stream": "^3.0.0",
+      "uuid": "^14.0.0",
+      "valibot": "^1.4.1",
+      "vite": "^8.0.10",
+      "yaml": "^2.9.0"
+    }
   }
 }

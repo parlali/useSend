@@ -25,6 +25,28 @@ console.log("🚀 Starting SMTP Server with config:", {
   BASE_URL
 });
 
+function getSafeEmailLogData(emailData: any) {
+  return {
+    to: emailData?.to,
+    from: emailData?.from,
+    cc: emailData?.cc,
+    bcc: emailData?.bcc,
+    subject: emailData?.subject,
+    hasText: Boolean(emailData?.text),
+    hasHtml: Boolean(emailData?.html),
+    textLength: typeof emailData?.text === "string" ? emailData.text.length : 0,
+    htmlLength: typeof emailData?.html === "string" ? emailData.html.length : 0,
+    attachments: Array.isArray(emailData?.attachments)
+      ? emailData.attachments.map((attachment: any) => ({
+          filename: attachment.filename,
+          contentType: attachment.contentType,
+          size: attachment.size,
+          hasContent: Boolean(attachment.content),
+        }))
+      : undefined,
+  };
+}
+
 async function sendEmailToUseSend(emailData: any, apiKey: string) {
   try {
     const apiEndpoint = "/api/v1/emails";
@@ -47,7 +69,8 @@ async function sendEmailToUseSend(emailData: any, apiKey: string) {
       console.error(
         "useSend API error response: error:",
         JSON.stringify(errorData, null, 4),
-        `\nemail data: ${emailDataText}`,
+        "\nemail metadata:",
+        JSON.stringify(getSafeEmailLogData(emailData), null, 4),
       );
       throw new Error(
         `Failed to send email: ${errorData || "Unknown error from server"}`,

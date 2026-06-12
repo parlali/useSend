@@ -8,6 +8,8 @@ export interface SnsNotificationMessage {
   SignatureVersion: string;
   Signature: string;
   SigningCertURL: string;
+  SubscribeURL?: string;
+  Token?: string;
   UnsubscribeURL: string;
 }
 
