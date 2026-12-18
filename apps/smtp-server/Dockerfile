@@ -1,5 +1,5 @@
 # Stage 1: Build stage
-FROM node:22.23.4-alpine AS builder
+FROM node:22.23.5-alpine AS builder
 
 # Install pnpm (package manager) globally
 RUN npm install -g pnpm
@@ -24,7 +24,7 @@ RUN pnpm run build
 RUN pnpm prune --prod
 
 # Stage 2: Production stage
-FROM node:22.23.4-alpine AS production
+FROM node:22.23.5-alpine AS production
 
 # Set working directory in the final image
 WORKDIR /app

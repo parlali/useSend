@@ -1,12 +1,8 @@
 #!/bin/sh
-
-set -x
+set -e
 
 echo "Deploying prisma migrations"
-
-pnpx prisma migrate deploy --schema ./apps/web/prisma/schema.prisma
+node /migration/node_modules/prisma/build/index.js migrate deploy --schema ./apps/web/prisma/schema.prisma
 
 echo "Starting web server"
-
-node apps/web/server.js
-
+exec node apps/web/server.js

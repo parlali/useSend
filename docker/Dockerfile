@@ -1,4 +1,4 @@
-FROM node:22.23.4-alpine AS base
+FROM node:22.23.5-alpine AS base
 ENV PNPM_HOME="/pnpm"
 ENV PATH="$PNPM_HOME:$PATH"
 ENV SKIP_ENV_VALIDATION="true"
@@ -44,6 +44,13 @@ COPY --from=builder /app/out/full/ .
 
 RUN pnpm turbo run build --filter=web...
 
+# Preserve pnpm's dependency links for the locked Prisma CLI and its native engines.
+RUN mkdir -p /migration/node_modules/.pnpm && \
+    cd /app/node_modules/.pnpm && \
+    cp -a prisma@* @prisma+* esbuild@* @esbuild+* esbuild-register@* debug@* ms@* /migration/node_modules/.pnpm/ && \
+    ln -s "$(readlink -f /app/apps/web/node_modules/prisma | sed 's|^/app/|/migration/|')" /migration/node_modules/prisma && \
+    node /migration/node_modules/prisma/build/index.js --version
+
 FROM base AS runner
 WORKDIR /app
 
@@ -63,16 +70,14 @@ COPY --from=installer  /app/apps/web/public ./apps/web/public
 # Copy prisma files
 COPY --from=installer  /app/apps/web/prisma/schema.prisma ./apps/web/prisma/schema.prisma
 COPY --from=installer  /app/apps/web/prisma/migrations ./apps/web/prisma/migrations
-COPY --from=installer  /app/apps/web/node_modules/prisma ./node_modules/prisma
-COPY --from=installer  /app/apps/web/node_modules/@prisma ./node_modules/@prisma
-
-# Symlink the prisma binary
-RUN mkdir node_modules/.bin
-RUN ln -s /app/node_modules/prisma/build/index.js ./node_modules/.bin/prisma
+COPY --from=installer /migration /migration
 
 # set this so it throws error where starting server
 ENV SKIP_ENV_VALIDATION="false"
 
 COPY  ./docker/start.sh ./start.sh
+
+HEALTHCHECK --interval=10s --timeout=5s --start-period=60s --retries=3 \
+    CMD ["node", "-e", "fetch('http://' + process.env.HOSTNAME + ':' + (process.env.PORT || 3000) + '/api/health', { redirect: 'manual' }).then(async r => process.exit(r.ok && (await r.json()).data === 'Healthy' ? 0 : 1)).catch(() => process.exit(1))"]
 
 CMD ["sh", "start.sh"]
