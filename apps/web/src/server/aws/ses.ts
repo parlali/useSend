@@ -207,7 +207,6 @@ export async function sendRawEmail({
 }: Partial<EmailContent> & {
   region: string;
   configurationSetName: string;
-  attachments?: { filename: string; content: string }[]; // Made attachments optional
   cc?: string[];
   bcc?: string[];
   replyTo?: string[];
@@ -242,6 +241,7 @@ export async function sendRawEmail({
       : {}),
   };
 
+  const calendar = attachments?.find((file) => file.calendarMethod);
   const { message: messageStream } = await nodemailer
     .createTransport({ streamTransport: true })
     .sendMail({
@@ -249,11 +249,20 @@ export async function sendRawEmail({
       to,
       subject,
       html,
-      attachments: attachments?.map((attachment) => ({
-        filename: attachment.filename,
-        content: attachment.content,
-        encoding: "base64",
-      })),
+      icalEvent: calendar
+        ? {
+            method: calendar.calendarMethod,
+            filename: calendar.filename,
+            content: Buffer.from(calendar.content, "base64"),
+          }
+        : undefined,
+      attachments: attachments
+        ?.filter((file) => !file.calendarMethod)
+        .map((attachment) => ({
+          filename: attachment.filename,
+          content: attachment.content,
+          encoding: "base64",
+        })),
       text,
       replyTo,
       cc,

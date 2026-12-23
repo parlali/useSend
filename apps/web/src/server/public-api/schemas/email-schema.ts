@@ -22,11 +22,21 @@ export const emailSchema = z
     attachments: z
       .array(
         z.object({
+          calendarMethod: z
+            .enum([
+              "REQUEST", "REPLY", "CANCEL", "PUBLISH",
+              "ADD", "REFRESH", "COUNTER", "DECLINECOUNTER",
+            ])
+            .optional(),
           filename: z.string().min(1),
           content: z.string().min(1), // Consider base64 validation if needed
         })
       )
-      .max(20) // Limit attachments array size if desired
+      .max(21)
+      .refine((files) => {
+        const events = files.filter((file) => file.calendarMethod).length;
+        return events <= 1 && files.length - events <= 20;
+      }, "At most one calendar event and 20 ordinary files are allowed.")
       .optional(),
     scheduledAt: z.string().datetime({ offset: true }).optional(), // Ensure ISO 8601 format with offset
     inReplyToId: z.string().optional().nullable(),
