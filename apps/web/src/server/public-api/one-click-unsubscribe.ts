@@ -19,6 +19,7 @@ export function oneClickUnsubscribeUrl(headers: unknown): string | undefined {
     return undefined;
   }
 
-  // Printable ASCII without spaces or angle brackets, so nothing can start a new header line.
-  return list.match(/<(https:\/\/[\x21-\x3b\x3d\x3f-\x7e]+)>/i)?.[1];
+  // Printable ASCII without spaces, quotes or angle brackets, so nothing can start a new header
+  // line. The length keeps the line under the 998 characters a mail server accepts.
+  return list.match(/<(https:\/\/[\x21\x23-\x3b\x3d\x3f-\x7e]{1,900})>/i)?.[1];
 }

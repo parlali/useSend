@@ -29,6 +29,8 @@ test("ignores everything that is not a complete one-click pair", () => {
     { "List-Unsubscribe": "<mailto:stop@example.com>", ...post },
     { "List-Unsubscribe": "<http://app.example.com/u>", ...post },
     { "List-Unsubscribe": url, ...post },
+    { "List-Unsubscribe": '<https://app.example.com/u"x>', ...post },
+    { "List-Unsubscribe": `<${url}${"a".repeat(900)}>`, ...post },
   ]) {
     assert.equal(oneClickUnsubscribeUrl(headers), undefined);
   }
