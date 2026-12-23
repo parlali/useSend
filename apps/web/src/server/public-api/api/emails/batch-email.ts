@@ -3,6 +3,7 @@ import { PublicAPIApp } from "~/server/public-api/hono";
 import { getTeamFromToken } from "~/server/public-api/auth";
 import { sendBulkEmails } from "~/server/service/email-service";
 import { EmailContent } from "~/types";
+import { oneClickUnsubscribeUrl } from "~/server/public-api/one-click-unsubscribe";
 import { emailSchema } from "../../schemas/email-schema"; // Corrected import path
 
 // Define the schema for a single email within the bulk request
@@ -57,6 +58,7 @@ function sendBatch(app: PublicAPIApp) {
         payload.html && payload.html !== "true" && payload.html !== "false"
           ? payload.html
           : undefined,
+      unsubUrl: oneClickUnsubscribeUrl(payload.headers),
       teamId: team.id,
       apiKeyId: team.apiKeyId,
     }));

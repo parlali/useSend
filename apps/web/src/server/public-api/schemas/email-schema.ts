@@ -40,6 +40,11 @@ export const emailSchema = z
       .optional(),
     scheduledAt: z.string().datetime({ offset: true }).optional(), // Ensure ISO 8601 format with offset
     inReplyToId: z.string().optional().nullable(),
+    headers: z.unknown().optional().openapi({
+      type: "object",
+      description:
+        "Only one-click unsubscribe is used: List-Unsubscribe with an https address together with List-Unsubscribe-Post. Other headers are ignored.",
+    }),
     // Envelope fields - when provided, these override the actual delivery recipients
     // while keeping the original to/cc/bcc in headers for proper email display
     envelopeTo: z.string().or(z.array(z.string())).optional().openapi({
