@@ -189,6 +189,7 @@ export async function sendEmail(
     scheduledAt,
     apiKeyId,
     inReplyToId,
+    unsubUrl,
   } = emailContent;
   let subject = subjectFromApiCall;
   let html = htmlFromApiCall;
@@ -416,7 +417,7 @@ export async function sendEmail(
       teamId,
       domain.region,
       true,
-      undefined,
+      unsubUrl,
       delay,
       envelopeToArray,
       envelopeCcArray,
@@ -774,6 +775,7 @@ export async function sendBulkEmails(
         bcc,
         scheduledAt,
         apiKeyId,
+        unsubUrl,
       } = content;
 
       // Find the original index for this email
@@ -867,6 +869,7 @@ export async function sendBulkEmails(
           teamId,
           region: domain.region,
           transactional: true, // Bulk emails are still transactional
+          unsubUrl,
           delay,
           timestamp: Date.now(),
         });

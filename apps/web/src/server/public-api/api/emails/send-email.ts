@@ -1,6 +1,7 @@
 import { createRoute, z } from "@hono/zod-openapi";
 import { PublicAPIApp } from "~/server/public-api/hono";
 import { sendEmail } from "~/server/service/email-service";
+import { oneClickUnsubscribeUrl } from "~/server/public-api/one-click-unsubscribe";
 import { emailSchema } from "../../schemas/email-schema";
 
 const route = createRoute({
@@ -48,6 +49,7 @@ function send(app: PublicAPIApp) {
       apiKeyId: team.apiKeyId,
       text: requestData.text ?? undefined,
       html: html,
+      unsubUrl: oneClickUnsubscribeUrl(requestData.headers),
     });
 
     return c.json({ emailId: email?.id });
