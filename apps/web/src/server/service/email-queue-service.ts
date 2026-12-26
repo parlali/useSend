@@ -1,5 +1,6 @@
 import { Queue, Worker } from "bullmq";
 import { env } from "~/env";
+import type { ReplyHeaders } from "~/server/public-api/reply-headers";
 import { EmailAttachment } from "~/types";
 import { convert as htmlToText } from "html-to-text";
 import { getConfigurationSetName } from "~/utils/ses-utils";
@@ -16,6 +17,7 @@ type QueueEmailJob = TeamJob<{
   emailId: string;
   timestamp: number;
   unsubUrl?: string;
+  replyHeaders?: ReplyHeaders;
   isBulk?: boolean;
   envelopeTo?: string[];
   envelopeCc?: string[];
@@ -119,7 +121,8 @@ export class EmailQueueService {
     delay?: number,
     envelopeTo?: string[],
     envelopeCc?: string[],
-    envelopeBcc?: string[]
+    envelopeBcc?: string[],
+    replyHeaders?: ReplyHeaders
   ) {
     if (!this.initialized) {
       await this.init();
@@ -133,7 +136,7 @@ export class EmailQueueService {
     }
     queue.add(
       emailId,
-      { emailId, timestamp: Date.now(), unsubUrl, isBulk, teamId, envelopeTo, envelopeCc, envelopeBcc },
+      { emailId, timestamp: Date.now(), unsubUrl, isBulk, teamId, envelopeTo, envelopeCc, envelopeBcc, replyHeaders },
       { jobId: emailId, delay, ...DEFAULT_QUEUE_OPTIONS }
     );
   }
@@ -414,6 +417,7 @@ async function executeEmail(job: QueueEmailJob) {
       unsubUrl,
       isBulk,
       inReplyToMessageId,
+      replyHeaders: job.data.replyHeaders,
       emailId: email.id,
       sesTenantId: domain?.sesTenantId,
       envelopeTo: job.data.envelopeTo,
