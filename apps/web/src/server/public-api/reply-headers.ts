@@ -1,6 +1,7 @@
 export type ReplyHeaders = { inReplyTo: string; references: string };
 
-const messageId = /^<[\x21-\x3b\x3d\x3f-\x7e]{1,300}@[\x21-\x3b\x3d\x3f-\x7e]{1,300}>$/;
+const messageId =
+  /^<[\x21-\x3b\x3d\x3f-\x7e]{1,300}@[\x21-\x3b\x3d\x3f-\x7e]{1,300}>$/;
 
 /**
  * Reads `In-Reply-To` and `References` from the `headers` of an API send, so an answer to a
@@ -13,7 +14,7 @@ export function replyHeadersFrom(headers: unknown): ReplyHeaders | undefined {
   if (!headers || typeof headers !== "object") return undefined;
 
   const byName = new Map(
-    Object.entries(headers).map(([name, value]) => [name.toLowerCase(), value])
+    Object.entries(headers).map(([name, value]) => [name.toLowerCase(), value]),
   );
   const inReplyTo = byName.get("in-reply-to");
   if (typeof inReplyTo !== "string" || !messageId.test(inReplyTo)) {

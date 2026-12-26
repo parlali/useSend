@@ -6,11 +6,17 @@ const id = "<1798263321448309405.1798263321@example.com>";
 const older = "<first@example.com>";
 
 test("reads the message a reply belongs to", () => {
-  assert.deepEqual(replyHeadersFrom({ "In-Reply-To": id, References: `${older} ${id}` }), {
+  assert.deepEqual(
+    replyHeadersFrom({ "In-Reply-To": id, References: `${older} ${id}` }),
+    {
+      inReplyTo: id,
+      references: `${older} ${id}`,
+    },
+  );
+  assert.deepEqual(replyHeadersFrom({ "in-reply-to": id }), {
     inReplyTo: id,
-    references: `${older} ${id}`,
+    references: id,
   });
-  assert.deepEqual(replyHeadersFrom({ "in-reply-to": id }), { inReplyTo: id, references: id });
 });
 
 test("ignores anything that is not a message id", () => {
@@ -33,7 +39,12 @@ test("ignores anything that is not a message id", () => {
 });
 
 test("refuses a value that could add another header", () => {
-  for (const bad of [`${id}\r\nBcc: x@example.com`, `${id}\n`, "<a@b\r\nBcc: c@d>", "<a b@c>"]) {
+  for (const bad of [
+    `${id}\r\nBcc: x@example.com`,
+    `${id}\n`,
+    "<a@b\r\nBcc: c@d>",
+    "<a b@c>",
+  ]) {
     assert.equal(replyHeadersFrom({ "In-Reply-To": bad }), undefined);
     assert.deepEqual(replyHeadersFrom({ "In-Reply-To": id, References: bad }), {
       inReplyTo: id,
@@ -41,7 +52,10 @@ test("refuses a value that could add another header", () => {
     });
   }
   assert.deepEqual(
-    replyHeadersFrom({ "In-Reply-To": id, References: Array(40).fill(id).join(" ") }),
-    { inReplyTo: id, references: id }
+    replyHeadersFrom({
+      "In-Reply-To": id,
+      References: Array(40).fill(id).join(" "),
+    }),
+    { inReplyTo: id, references: id },
   );
 });
