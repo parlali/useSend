@@ -16,6 +16,7 @@ import { STSClient, GetCallerIdentityCommand } from "@aws-sdk/client-sts";
 import { generateKeyPairSync } from "crypto";
 import nodemailer from "nodemailer";
 import { env } from "~/env";
+import type { ReplyHeaders } from "~/server/public-api/reply-headers";
 import { EmailContent } from "~/types";
 import { nanoid } from "../nanoid";
 import { logger } from "../logger/log";
@@ -199,6 +200,7 @@ export async function sendRawEmail({
   unsubUrl,
   isBulk,
   inReplyToMessageId,
+  replyHeaders,
   emailId,
   sesTenantId,
   envelopeTo,
@@ -214,6 +216,7 @@ export async function sendRawEmail({
   unsubUrl?: string;
   isBulk?: boolean;
   inReplyToMessageId?: string;
+  replyHeaders?: ReplyHeaders;
   emailId?: string;
   envelopeTo?: string[];
   envelopeCc?: string[];
@@ -238,7 +241,12 @@ export async function sendRawEmail({
           "In-Reply-To": `<${inReplyToMessageId}@email.amazonses.com>`,
           References: `<${inReplyToMessageId}@email.amazonses.com>`,
         }
-      : {}),
+      : replyHeaders
+        ? {
+            "In-Reply-To": replyHeaders.inReplyTo,
+            References: replyHeaders.references,
+          }
+        : {}),
   };
 
   const calendar = attachments?.find((file) => file.calendarMethod);

@@ -1,3 +1,5 @@
+import type { ReplyHeaders } from "~/server/public-api/reply-headers";
+
 export type EmailContent = {
   to: string | string[];
   from: string;
@@ -13,6 +15,7 @@ export type EmailContent = {
   unsubUrl?: string;
   scheduledAt?: string;
   inReplyToId?: string | null;
+  replyHeaders?: ReplyHeaders;
   sesTenantId?: string | null;
   // Envelope fields - actual delivery recipients (overrides to/cc/bcc for delivery)
   envelopeTo?: string | string[];

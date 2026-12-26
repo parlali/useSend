@@ -190,6 +190,7 @@ export async function sendEmail(
     apiKeyId,
     inReplyToId,
     unsubUrl,
+    replyHeaders,
   } = emailContent;
   let subject = subjectFromApiCall;
   let html = htmlFromApiCall;
@@ -421,7 +422,8 @@ export async function sendEmail(
       delay,
       envelopeToArray,
       envelopeCcArray,
-      envelopeBccArray
+      envelopeBccArray,
+      replyHeaders
     );
   } catch (error: any) {
     await db.emailEvent.create({
